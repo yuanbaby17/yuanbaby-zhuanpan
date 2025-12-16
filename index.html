@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>媛宝转盘游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* 主色调 */
+            --primary-pink: #FFE5EC;
+            --light-purple: #E6D7FF;
+            --cream-white: #FFFEF7;
+
+            /* 辅助色 */
+            --soft-yellow: #FFF5D6;
+            --light-blue: #E5F3FF;
+            --soft-green: #E5FFE5;
+            --coral-pink: #FFD4D9;
+            --lavender: #DCC6FF;
+
+            /* 文字色 */
+            --text-brown: #6B4423;
+            --text-purple: #8B7AA8;
+            --text-dark: #4A3C5C;
+
+            /* 功能色 */
+            --shadow: rgba(139, 122, 168, 0.1);
+            --border: rgba(139, 122, 168, 0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-pink) 0%, var(--light-purple) 100%);
+            min-height: 100vh;
+            color: var(--text-brown);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--text-purple);
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .config-panel {
+            flex: 0 0 350px;
+            background: var(--cream-white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px var(--shadow);
+            border: 2px solid var(--border);
+        }
+
+        .wheel-panel {
+            flex: 1;
+            background: var(--cream-white);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px var(--shadow);
+            border: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 600px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--text-purple);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--light-purple);
+            box-shadow: 0 0 0 3px rgba(230, 215, 255, 0.3);
+        }
+
+        .items-container {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+
+        .items-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .items-container::-webkit-scrollbar-track {
+            background: var(--primary-pink);
+            border-radius: 10px;
+        }
+
+        .items-container::-webkit-scrollbar-thumb {
+            background: var(--light-purple);
+            border-radius: 10px;
+        }
+
+        .history-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .history-panel::-webkit-scrollbar-track {
+            background: var(--primary-pink);
+            border-radius: 10px;
+        }
+
+        .history-panel::-webkit-scrollbar-thumb {
+            background: var(--light-purple);
+            border-radius: 10px;
+        }
+
+        .item-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 12px;
+            align-items: center;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .item-row input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .item-row input[type="number"] {
+            flex: 0 0 80px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--light-purple), var(--coral-pink));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 215, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--soft-yellow);
+            color: var(--text-brown);
+        }
+
+        .btn-secondary:hover {
+            background: #FFE5B0;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #FFB3B3;
+            color: #8B0000;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger:hover {
+            background: #FF8080;
+        }
+
+        .btn-success {
+            background: var(--soft-green);
+            color: #2D5016;
+        }
+
+        .btn-success:hover {
+            background: #C5FFC5;
+            transform: translateY(-2px);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .theme-option:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-option.selected {
+            border-color: var(--text-purple);
+            box-shadow: 0 0 0 2px white, 0 0 0 4px var(--text-purple);
+        }
+
+        .canvas-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        #wheelCanvas {
+            border-radius: 50%;
+            box-shadow: 0 8px 30px var(--shadow);
+            background: white;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #FF6B6B;
+            filter: drop-shadow(0 4px 8px rgba(255, 107, 107, 0.3));
+            z-index: 10;
+        }
+
+        .wheel-title {
+            font-size: 1.8rem;
+            color: var(--text-purple);
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .result-display {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--soft-yellow), var(--light-blue));
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .history-panel {
+            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-time {
+            color: var(--text-purple);
+            font-size: 0.9rem;
+        }
+
+        .history-result {
+            font-weight: 600;
+            color: var(--text-brown);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .config-panel {
+                flex: 1;
+                max-width: 100%;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            #wheelCanvas {
+                width: 100%;
+                height: auto;
+                max-width: 350px;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* 成功提示 */
+        .success-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--soft-green);
+            color: var(--text-dark);
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow);
+            font-weight: 600;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* 加载动画 */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .spinning {
+            animation: spin 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎡 媛宝转盘游戏 🌸</h1>
+            <p>创建你的专属转盘，让选择变得更有趣！</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 配置面板 -->
+            <div class="config-panel" id="configPanel">
+                <h2 class="section-title">🎨 转盘配置</h2>
+
+                <div class="input-group">
+                    <label for="wheelTitle">转盘标题：</label>
+                    <input type="text" id="wheelTitle" placeholder="给转盘起个可爱的名字~" value="媛宝选择困难症">
+                </div>
+
+                <div class="input-group">
+                    <label>转盘事项：</label>
+                    <div class="items-container" id="itemsContainer">
+                        <div class="item-row">
+                            <input type="text" placeholder="事项名称" value="奶茶">
+                            <input type="number" placeholder="权重" value="1" min="1">
+                            <button class="btn btn-danger" onclick="removeItem(this)">删除</button>
+                        </div>
+                        <div class="item-row">
+                            <input type="text" placeholder="事项名称" value="火锅">
+                            <input type="number" placeholder="权重" value="1" min="1">
+                            <button class="btn btn-danger" onclick="removeItem(this)">删除</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="addItem()">➕ 添加事项</button>
+                </div>
+
+                <div class="input-group">
+                    <label>选择主题：</label>
+                    <div class="theme-selector">
+                        <div class="theme-option selected" data-theme="pink" style="background: linear-gradient(135deg, #FFE5EC, #FFD4D9)" onclick="selectTheme('pink')"></div>
+                        <div class="theme-option" data-theme="purple" style="background: linear-gradient(135deg, #E6D7FF, #DCC6FF)" onclick="selectTheme('purple')"></div>
+                        <div class="theme-option" data-theme="cream" style="background: linear-gradient(135deg, #FFFEF7, #FFF5D6)" onclick="selectTheme('cream')"></div>
+                        <div class="theme-option" data-theme="rainbow" style="background: linear-gradient(135deg, #FFD4D9, #DCC6FF, #E5FFE5, #E5F3FF)" onclick="selectTheme('rainbow')"></div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="updateWheel()">🔄 更新转盘</button>
+                    <button class="btn btn-success" onclick="saveToLocal()">💾 保存转盘</button>
+                    <button class="btn btn-secondary" onclick="exportToFile()">📄 导出HTML</button>
+                </div>
+
+                <div class="history-panel">
+                    <h3 class="section-title">📜 历史记录</h3>
+                    <div id="historyList"></div>
+                </div>
+            </div>
+
+            <!-- 转盘面板 -->
+            <div class="wheel-panel" id="wheelPanel">
+                <div class="wheel-title" id="wheelTitleDisplay">媛宝选择困难症</div>
+
+                <div class="canvas-container">
+                    <div class="pointer"></div>
+                    <canvas id="wheelCanvas" width="400" height="400"></canvas>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="spinBtn" onclick="spinWheel()">🎯 开始转转！</button>
+                    <button class="btn btn-secondary" onclick="resetWheel()">🔄 重置</button>
+                </div>
+
+                <div class="result-display" id="resultDisplay">
+                    点击按钮开始转转吧~ ✨
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 转盘数据
+        let wheelData = {
+            title: '媛宝选择困难症',
+            items: [
+                { text: '奶茶', weight: 1 },
+                { text: '火锅', weight: 1 }
+            ],
+            theme: 'pink',
+            isSpinning: false,
+            history: []
+        };
+
+        // 主题配色
+        const themes = {
+            pink: ['#FFE5EC', '#FFD4D9', '#FFB3B3', '#FF9999', '#FF8080', '#FF6666', '#FFCCCC', '#FFEEEE'],
+            purple: ['#E6D7FF', '#DCC6FF', '#C9B0FF', '#B894FF', '#A578FF', '#925CFF', '#7E40FF', '#6A24FF'],
+            cream: ['#FFFEF7', '#FFF5D6', '#FFE5B0', '#FFD580', '#FFC550', '#FFB520', '#FFA500', '#FF8C00'],
+            rainbow: ['#FFB3B3', '#FFD4D9', '#DCC6FF', '#B3E5FF', '#B3FFD9', '#FFFFB3', '#FFD9B3', '#E5B3FF']
+        };
+
+        let currentTheme = 'pink';
+        let currentRotation = 0;
+
+        // 初始化
+        function init() {
+            loadFromLocal();
+            updateWheel();
+            loadHistory();
+        }
+
+        // 添加事项
+        function addItem() {
+            const container = document.getElementById('itemsContainer');
+            const itemRow = document.createElement('div');
+            itemRow.className = 'item-row fade-in';
+            itemRow.innerHTML = `
+                <input type="text" placeholder="事项名称">
+                <input type="number" placeholder="权重" value="1" min="1">
+                <button class="btn btn-danger" onclick="removeItem(this)">删除</button>
+            `;
+            container.appendChild(itemRow);
+            addRealtimeListeners();
+
+            // 聚焦到新添加的输入框
+            const newInput = itemRow.querySelector('input[type="text"]');
+            newInput.focus();
+        }
+
+        // 删除事项
+        function removeItem(btn) {
+            const rows = document.querySelectorAll('.item-row');
+            if (rows.length > 1) {
+                btn.parentElement.remove();
+            } else {
+                alert('至少需要保留一个事项哦~ 🥰');
+            }
+        }
+
+        // 选择主题
+        function selectTheme(theme) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelector(`[data-theme="${theme}"]`).classList.add('selected');
+            updateWheel();
+        }
+
+        // 更新转盘
+        function updateWheel() {
+            const title = document.getElementById('wheelTitle').value;
+            const rows = document.querySelectorAll('.item-row');
+            const items = [];
+
+            rows.forEach(row => {
+                const text = row.querySelector('input[type="text"]').value.trim();
+                const weight = parseInt(row.querySelector('input[type="number"]').value) || 1;
+
+                if (text) {
+                    items.push({ text, weight });
+                }
+            });
+
+            if (items.length === 0) {
+                alert('请至少添加一个事项哦~ 🥰');
+                return;
+            }
+
+            wheelData = {
+                ...wheelData,
+                title: title || '媛宝转盘',
+                items,
+                theme: currentTheme
+            };
+
+            document.getElementById('wheelTitleDisplay').textContent = wheelData.title;
+            drawWheel();
+            saveToLocal();
+        }
+
+        // 绘制转盘
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 180;
+
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (wheelData.items.length === 0) {
+                ctx.fillStyle = '#ccc';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                ctx.fill();
+                return;
+            }
+
+            const colors = themes[wheelData.theme];
+            const totalWeight = wheelData.items.reduce((sum, item) => sum + item.weight, 0);
+            let currentAngle = -Math.PI / 2; // 从顶部开始
+
+            // 绘制扇形
+            wheelData.items.forEach((item, index) => {
+                const sliceAngle = (item.weight / totalWeight) * 2 * Math.PI;
+
+                // 绘制扇形
+                ctx.fillStyle = colors[index % colors.length];
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fill();
+
+                // 绘制边框
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // 绘制文字
+                ctx.save();
+                ctx.fillStyle = '#4A3C5C';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const textAngle = currentAngle + sliceAngle / 2;
+                const textX = centerX + Math.cos(textAngle) * (radius * 0.7);
+                const textY = centerY + Math.sin(textAngle) * (radius * 0.7);
+
+                ctx.translate(textX, textY);
+                ctx.rotate(textAngle + Math.PI / 2);
+                ctx.fillText(item.text, 0, 0);
+                ctx.restore();
+
+                currentAngle += sliceAngle;
+            });
+
+            // 绘制中心圆
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 20, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // 转动转盘
+        function spinWheel() {
+            if (wheelData.isSpinning || wheelData.items.length === 0) return;
+
+            wheelData.isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            const resultDisplay = document.getElementById('resultDisplay');
+
+            spinBtn.disabled = true;
+            resultDisplay.textContent = '转转中... 🎰';
+
+            const canvas = document.getElementById('wheelCanvas');
+            const spins = Math.floor(Math.random() * 5) + 5; // 5-10圈
+            const finalAngle = Math.random() * 360;
+            const totalRotation = spins * 360 + finalAngle;
+
+            // 使用CSS动画
+            canvas.style.transition = 'transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+            canvas.style.transform = `rotate(${totalRotation}deg)`;
+
+            setTimeout(() => {
+                const selectedItem = getSelectedItem(finalAngle);
+                resultDisplay.textContent = `🎉 恭喜！转到了：${selectedItem} 🎊`;
+                addToHistory(selectedItem);
+
+                wheelData.isSpinning = false;
+                spinBtn.disabled = false;
+
+                // 重置变换
+                setTimeout(() => {
+                    canvas.style.transition = 'none';
+                    canvas.style.transform = `rotate(${finalAngle}deg)`;
+                }, 100);
+            }, 3000);
+        }
+
+        // 根据角度获取选中的项目
+        function getSelectedItem(angle) {
+            const normalizedAngle = (360 - angle + 90) % 360;
+            const totalWeight = wheelData.items.reduce((sum, item) => sum + item.weight, 0);
+            let currentAngle = 0;
+
+            for (const item of wheelData.items) {
+                const sliceAngle = (item.weight / totalWeight) * 360;
+                if (normalizedAngle >= currentAngle && normalizedAngle < currentAngle + sliceAngle) {
+                    return item.text;
+                }
+                currentAngle += sliceAngle;
+            }
+
+            return wheelData.items[wheelData.items.length - 1].text;
+        }
+
+        // 重置转盘
+        function resetWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            canvas.style.transform = 'rotate(0deg)';
+            document.getElementById('resultDisplay').textContent = '点击按钮开始转转吧~ ✨';
+            currentRotation = 0;
+        }
+
+        // 添加到历史记录
+        function addToHistory(result) {
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            wheelData.history.unshift({
+                time: timeStr,
+                result: result,
+                title: wheelData.title
+            });
+
+            // 只保留最近20条记录
+            if (wheelData.history.length > 20) {
+                wheelData.history = wheelData.history.slice(0, 20);
+            }
+
+            saveToLocal();
+            loadHistory();
+        }
+
+        // 加载历史记录
+        function loadHistory() {
+            const historyList = document.getElementById('historyList');
+
+            if (wheelData.history.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #ccc;">暂无记录~</p>';
+                return;
+            }
+
+            historyList.innerHTML = wheelData.history.map(item => `
+                <div class="history-item">
+                    <span class="history-time">${item.time}</span>
+                    <span class="history-result">${item.result}</span>
+                </div>
+            `).join('');
+        }
+
+        // 保存到本地存储
+        function saveToLocal() {
+            localStorage.setItem('wheelData', JSON.stringify(wheelData));
+        }
+
+        // 从本地存储加载
+        function loadFromLocal() {
+            const saved = localStorage.getItem('wheelData');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    wheelData = { ...wheelData, ...data };
+
+                    // 恢复UI状态
+                    document.getElementById('wheelTitle').value = wheelData.title;
+                    currentTheme = wheelData.theme;
+
+                    // 恢复事项列表
+                    const container = document.getElementById('itemsContainer');
+                    container.innerHTML = '';
+                    wheelData.items.forEach(item => {
+                        const itemRow = document.createElement('div');
+                        itemRow.className = 'item-row';
+                        itemRow.innerHTML = `
+                            <input type="text" placeholder="事项名称" value="${item.text}">
+                            <input type="number" placeholder="权重" value="${item.weight}" min="1">
+                            <button class="btn btn-danger" onclick="removeItem(this)">删除</button>
+                        `;
+                        container.appendChild(itemRow);
+                    });
+
+                    // 恢复主题选择
+                    document.querySelectorAll('.theme-option').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    document.querySelector(`[data-theme="${wheelData.theme}"]`)?.classList.add('selected');
+                } catch (e) {
+                    console.error('加载数据失败:', e);
+                }
+            }
+        }
+
+        // 导出HTML文件
+        function exportToFile() {
+            // 创建导出版本的数据
+            const exportData = { ...wheelData };
+            exportData.isExported = true;
+
+            // 生成HTML内容
+            let htmlContent = document.documentElement.outerHTML;
+
+            // 将当前数据嵌入到HTML中
+            const dataScript = `
+                <script>
+                    window.embeddedWheelData = ${JSON.stringify(exportData)};
+                    // 自动加载嵌入的数据
+                    document.addEventListener('DOMContentLoaded', function() {
+                        if (window.embeddedWheelData) {
+                            window.wheelData = window.embeddedWheelData;
+                            // 恢复UI状态
+                            document.getElementById('wheelTitle').value = window.wheelData.title;
+                            currentTheme = window.wheelData.theme;
+
+                            // 恢复事项列表
+                            const container = document.getElementById('itemsContainer');
+                            container.innerHTML = '';
+                            window.wheelData.items.forEach(item => {
+                                const itemRow = document.createElement('div');
+                                itemRow.className = 'item-row';
+                                itemRow.innerHTML = \`
+                                    <input type="text" placeholder="事项名称" value="\${item.text}">
+                                    <input type="number" placeholder="权重" value="\${item.weight}" min="1">
+                                    <button class="btn btn-danger" onclick="removeItem(this)">删除</button>
+                                \`;
+                                container.appendChild(itemRow);
+                            });
+
+                            // 恢复主题选择
+                            document.querySelectorAll('.theme-option').forEach(el => {
+                                el.classList.remove('selected');
+                            });
+                            document.querySelector(\`[data-theme="\${window.wheelData.theme}"]\`)?.classList.add('selected');
+
+                            // 更新显示
+                            document.getElementById('wheelTitleDisplay').textContent = window.wheelData.title;
+                            drawWheel();
+                            loadHistory();
+                        }
+                    });
+                <\/script>
+            `;
+
+            // 将数据脚本插入到现有脚本之前
+            htmlContent = htmlContent.replace(
+                '<script>',
+                dataScript + '<script>'
+            );
+
+            // 移除导出按钮（导出的文件不需要导出功能）
+            htmlContent = htmlContent.replace(
+                '<button class="btn btn-secondary" onclick="exportToFile()">📄 导出HTML</button>',
+                ''
+            );
+
+            // 创建下载
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `媛宝转盘_${wheelData.title}_${new Date().toISOString().slice(0, 10)}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // 显示成功消息
+            const resultDisplay = document.getElementById('resultDisplay');
+            const originalText = resultDisplay.textContent;
+            resultDisplay.textContent = '✅ 转盘已成功导出为HTML文件！';
+            setTimeout(() => {
+                resultDisplay.textContent = originalText;
+            }, 3000);
+        }
+
+        // 显示成功提示
+        function showToast(message, duration = 3000) {
+            const toast = document.createElement('div');
+            toast.className = 'success-toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, duration);
+        }
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            // 空格键开始转转
+            if (e.code === 'Space' && !wheelData.isSpinning) {
+                e.preventDefault();
+                spinWheel();
+            }
+            // Ctrl+S 保存
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                saveToLocal();
+                showToast('✅ 转盘已保存！');
+            }
+            // Ctrl+E 导出
+            if (e.ctrlKey && e.key === 'e') {
+                e.preventDefault();
+                exportToFile();
+            }
+        });
+
+        // 实时预览功能
+        document.getElementById('wheelTitle').addEventListener('input', function() {
+            if (this.value.trim()) {
+                document.getElementById('wheelTitleDisplay').textContent = this.value;
+            }
+        });
+
+        // 为输入框添加实时更新监听
+        function addRealtimeListeners() {
+            document.querySelectorAll('.item-row input').forEach(input => {
+                input.addEventListener('input', debounce(function() {
+                    updateWheel();
+                }, 500));
+            });
+        }
+
+        // 防抖函数
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+            addRealtimeListeners();
+
+            // 添加页面加载动画
+            document.body.classList.add('fade-in');
+        });
+    </script>
+</body>
+</html>
